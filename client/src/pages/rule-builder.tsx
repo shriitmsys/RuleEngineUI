@@ -1,10 +1,29 @@
 import { useState } from "react";
-import CleanRuleBuilderForm from "@/components/clean-rule-builder-form";
+import RulesManagementScreen from "@/components/rules-management-screen";
+import RuleBuilderModal from "@/components/rule-builder-modal";
 import TestResultsModal from "@/components/test-results-modal";
+import type { Rule } from "@shared/schema";
 
 export default function RuleBuilder() {
+  const [isRuleModalOpen, setIsRuleModalOpen] = useState(false);
   const [isTestModalOpen, setIsTestModalOpen] = useState(false);
+  const [editingRule, setEditingRule] = useState<Rule | null>(null);
   const [testResults, setTestResults] = useState(null);
+
+  const handleCreateRule = () => {
+    setEditingRule(null);
+    setIsRuleModalOpen(true);
+  };
+
+  const handleEditRule = (rule: Rule) => {
+    setEditingRule(rule);
+    setIsRuleModalOpen(true);
+  };
+
+  const handleCloseRuleModal = () => {
+    setIsRuleModalOpen(false);
+    setEditingRule(null);
+  };
 
   const handleTestRule = (results: any) => {
     setTestResults(results);
@@ -13,9 +32,18 @@ export default function RuleBuilder() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto py-8 px-4">
-        <CleanRuleBuilderForm onTestRule={handleTestRule} />
-      </div>
+      <RulesManagementScreen 
+        onCreateRule={handleCreateRule}
+        onEditRule={handleEditRule}
+      />
+
+      {/* Rule Builder Modal */}
+      <RuleBuilderModal
+        isOpen={isRuleModalOpen}
+        onClose={handleCloseRuleModal}
+        editingRule={editingRule}
+        onTestRule={handleTestRule}
+      />
 
       {/* Test Results Modal */}
       <TestResultsModal

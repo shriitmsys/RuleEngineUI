@@ -183,6 +183,72 @@ export class MemStorage implements IStorage {
       const id = randomUUID();
       this.databaseColumns.set(id, { ...col, id });
     });
+
+    // Initialize sample rules
+    const sampleRules = [
+      {
+        name: "Attendance Bonus Rule",
+        description: "Award points for regular attendance events",
+        conditions: [
+          { id: "1", column: "event_code", operator: "eq", value: "EVT_ATTEND", logical: "AND" },
+          { id: "2", column: "scope_level", operator: "gte", value: "5", logical: "AND" }
+        ],
+        actions: [{ type: "award-points", parameters: "20 * 1.5" }],
+        expression: "event_code = 'EVT_ATTEND' AND scope_level >= '5'",
+        event: "EVT_ATTEND",
+        userGroup: "all",
+        basePoints: "20",
+        multiplierType: "fixed",
+        multiplierFormula: "1.5",
+        badgeMultiplier: "1.0",
+        isActive: true
+      },
+      {
+        name: "Test Completion Rule",
+        description: "Points for completing tests with high scores",
+        conditions: [
+          { id: "1", column: "event_code", operator: "eq", value: "EVT_TEST", logical: "AND" },
+          { id: "2", column: "scope_level", operator: "gt", value: "8", logical: "AND" }
+        ],
+        actions: [{ type: "award-points", parameters: "50 * 2.0" }],
+        expression: "event_code = 'EVT_TEST' AND scope_level > '8'",
+        event: "EVT_TEST",
+        userGroup: "managers",
+        basePoints: "50",
+        multiplierType: "progressive",
+        multiplierFormula: "2.0",
+        badgeMultiplier: "1.2",
+        isActive: true
+      },
+      {
+        name: "Admin Special Rule",
+        description: "Special point calculation for admin users",
+        conditions: [
+          { id: "1", column: "client_code", operator: "contains", value: "admin", logical: "OR" },
+          { id: "2", column: "scope_level", operator: "eq", value: "10", logical: "OR" }
+        ],
+        actions: [{ type: "award-points", parameters: "100 * 3.0" }],
+        expression: "client_code CONTAINS 'admin' OR scope_level = '10'",
+        event: "EVT_PUNCH_ACC",
+        userGroup: "admins",
+        basePoints: "100",
+        multiplierType: "streak",
+        multiplierFormula: "3.0",
+        badgeMultiplier: "2.0",
+        isActive: false
+      }
+    ];
+
+    sampleRules.forEach(rule => {
+      const id = randomUUID();
+      const now = new Date();
+      this.rules.set(id, {
+        ...rule,
+        id,
+        createdAt: now,
+        updatedAt: now
+      });
+    });
   }
 }
 
